@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walid Smart Hub — متجر شحن الألعاب</title>
+    <style>
+        :root {
+            --accent: #f2a900;
+            --accent-soft: rgba(242, 169, 0, 0.14);
+            --glow: rgba(242, 169, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #09090c;
+            color: #f5f5f7;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            padding: 24px 16px;
+            background-image: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 55%);
+            transition: background-image 0.35s ease;
+        }
+
+        .wrapper {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .hero .tag {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--glow);
+            margin-bottom: 10px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            color: var(--accent);
+            text-shadow: 0 0 18px var(--glow);
+        }
+
+        .hero p {
+            color: #9a9aa6;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #34d399;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .verified-badge svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .games-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .game-tab {
+            position: relative;
+            overflow: hidden;
+            background: #131319;
+            border: 1.5px solid #262632;
+            border-radius: 16px;
+            padding: 0;
+            color: #fff;
+            cursor: pointer;
+            text-align: right;
+            transition: 0.22s ease;
+            min-height: 92px;
+        }
+
+        .game-tab img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.38;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .game-tab::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(9, 9, 12, 0.25) 0%, rgba(9, 9, 12, 0.92) 100%);
+        }
+
+        .game-tab-content {
+            position: relative;
+            z-index: 1;
+            padding: 12px 14px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .game-tab strong {
+            font-size: 14px;
+            display: block;
+        }
+
+        .game-tab small {
+            font-size: 11px;
+            color: #c8c8d4;
+        }
+
+        .game-tab:hover img {
+            transform: scale(1.06);
+            opacity: 0.55;
+        }
+
+        .game-tab.active {
+            border-color: var(--accent);
+            box-shadow: 0 0 22px var(--glow);
+        }
+
+        .game-tab.active img {
+            opacity: 0.6;
+        }
+
+        .panel {
+            background: #121218;
+            border: 1px solid #262632;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .game-banner {
+            position: relative;
+            min-height: 185px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 14px;
+            padding: 22px 26px;
+            border-bottom: 1px solid #242430;
+            overflow: hidden;
+        }
+
+        .game-banner img.banner-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.45;
+        }
+
+        .game-banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(9, 9, 12, 0.92) 0%, rgba(9, 9, 12, 0.55) 60%, rgba(9, 9, 12, 0.85) 100%);
+        }
+
+        .banner-info,
+        .vf-box {
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-banner h2 {
+            font-size: 24px;
+            color: var(--accent);
+        }
+
+        .game-banner p {
+            color: #d3d3de;
+            font-size: 13px;
+            margin-top: 4px;
+            max-width: 460px;
+        }
+
+        .vf-box {
+            background: rgba(26, 18, 20, 0.92);
+            border: 1px solid rgba(230, 0, 0, 0.55);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .vf-box .vf-num {
+            font-weight: 800;
+            color: #ff5252;
+            letter-spacing: 0.5px;
+            font-size: 15px;
+        }
+
+        .copy-btn {
+            background: #e60000;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .panel-body {
+            padding: 26px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 7px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 11px;
+            border: 1px solid #2f2f3d;
+            background: #1a1a23;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .packs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 11px;
+            margin-bottom: 20px;
+        }
+
+        .pack-card {
+            background: #181821;
+            border: 1.5px solid #2b2b38;
+            border-radius: 14px;
+            padding: 14px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .pack-card:hover {
+            border-color: var(--accent);
+        }
+
+        .pack-card.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: 0 0 16px var(--glow);
+        }
+
+        .pack-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .pack-note {
+            font-size: 11px;
+            color: #a3a3b2;
+            margin-top: 3px;
+        }
+
+        .pack-price {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .summary {
+            background: #171720;
+            border: 1px dashed #353546;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #cfcfd9;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 13px;
+            background: var(--accent);
+            color: #09090c;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.22s ease;
+        }
+
+        .submit-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .site-footer {
+            margin-top: 22px;
+            padding: 18px 22px;
+            border-radius: 18px;
+            background: #121218;
+            border: 1px solid #262632;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #9a9aa6;
+        }
+
+        .footer-verify {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #34d399;
+            font-weight: 700;
+        }
+
+        .footer-verify svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 999;
+        }
+
+        .modal-box {
+            background: #14141b;
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            padding: 28px 22px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-box h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .modal-box p {
+            color: #c7c7d4;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .modal-close {
+            margin-top: 18px;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 10px;
+            background: #272734;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <header class="hero">
+            <div class="tag">WALID SMART HUB • MULTI-GAME STORE</div>
+            <h1 id="heroTitle">متجر شحن الألعاب</h1>
+            <p>اختر اللعبة لتحديث الواجهة والباقات، ثم أتم التحويل عبر فودافون كاش.</p>
+            <div class="verified-badge" aria-label="موقع موثق">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2L14.9 4.2L18.5 4.6L19.9 8L22.5 10.4L21.6 14L22.5 17.6L19.9 20L18.5 23.4L14.9 23.8L12 26L9.1 23.8L5.5 23.4L4.1 20L1.5 17.6L2.4 14L1.5 10.4L4.1 8L5.5 4.6L9.1 4.2L12 2Z" transform="translate(0 -2)" fill="#10b981"/>
+                    <path d="M8.5 12.3L10.8 14.6L15.8 9.6" stroke="#09090c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>موقع موثق — Walid Smart Hub</span>
+            </div>
+        </header>
+
+        <nav class="games-bar" id="gamesBar"></nav>
+
+        <main class="panel">
+            <div class="game-banner">
+                <img class="banner-bg" id="bannerImg" src="" alt="">
+                <div class="banner-info">
+                    <h2 id="gameHeading">PUBG Mobile</h2>
+                    <p id="gameDesc">شحن شدات UC عبر Player ID.</p>
+                </div>
+                <div class="vf-box">
+                    <div>
+                        <div style="font-size:11px; color:#d0b0b5;">فودافون كاش</div>
+                        <div class="vf-num" id="vfNumber">01020546009</div>
+                    </div>
+                    <button type="button" class="copy-btn" id="copyBtn">نسخ</button>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <form id="orderForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="accountInput" id="accountLabel">Player ID</label>
+                            <input id="accountInput" type="text" required placeholder="5123456789">
+                        </div>
+                        <div class="field">
+                            <label for="senderPhone">رقم المحفظة المحوِّل منها</label>
+                            <input id="senderPhone" type="tel" required placeholder="01xxxxxxxxx">
+                        </div>
+                        <div class="field">
+                            <label for="paymentMethod">طريقة الدفع</label>
+                            <select id="paymentMethod">
+                                <option value="Vodafone Cash">فودافون كاش (01020546009)</option>
+                                <option value="InstaPay">إنستاباي</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>الباقات المتاحة</label>
+                        <div class="packs-grid" id="packsGrid"></div>
+                    </div>
+
+                    <div class="summary" id="summaryBox"></div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">تأكيد الطلب</button>
+                </form>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div>© 2026 Walid Smart Hub. جميع الحقوق محفوظة.</div>
+            <div class="footer-verify">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2L14.9 4.2L18.5 4.6L19.9 8L22.5 10.4L21.6 14L22.5 17.6L19.9 20L18.5 23.4L14.9 23.8L12 26L9.1 23.8L5.5 23.4L4.1 20L1.5 17.6L2.4 14L1.5 10.4L4.1 8L5.5 4.6L9.1 4.2L12 2Z" transform="translate(0 -2)" fill="#10b981"/>
+                    <path d="M8.5 12.3L10.8 14.6L15.8 9.6" stroke="#09090c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>حالة الموقع: موثق</span>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal" id="successModal">
+        <div class="modal-box">
+            <h3>تم تسجيل الطلب</h3>
+            <p id="modalDetails"></p>
+            <button type="button" class="modal-close" id="closeModalBtn">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        const VODAFONE_CASH = "01020546009";
+        const WEBHOOK_URL = "";
+
+        const GAMES = {
+            pubg: {
+                name: "PUBG Mobile",
+                subtitle: "UC",
+                desc: "شحن شدات UC عبر Player ID.",
+                accountLabel: "Player ID",
+                placeholder: "5123456789",
+                image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+                accent: "#f2a900",
+                soft: "rgba(242, 169, 0, 0.15)",
+                glow: "rgba(242, 169, 0, 0.28)",
+                embedColor: 15902976,
+                packs: [
+                    { label: "60 UC", note: "الباقة الأساسية", price: "65 ج.م" },
+                    { label: "325 UC", note: "300 + 25 إضافية", price: "310 ج.م" },
+                    { label: "660 UC", note: "600 + 60 إضافية", price: "615 ج.م" },
+                    { label: "1800 UC", note: "باقة الموسم", price: "1580 ج.م" }
+                ]
+            },
+            roblox: {
+                name: "Roblox",
+                subtitle: "Robux",
+                desc: "شحن Robux عبر اسم المستخدم.",
+                accountLabel: "اسم المستخدم في Roblox",
+                placeholder: "WalidPlayer",
+                image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
+                accent: "#e5e7eb",
+                soft: "rgba(229, 231, 235, 0.14)",
+                glow: "rgba(229, 231, 235, 0.24)",
+                embedColor: 15066597,
+                packs: [
+                    { label: "80 Robux", note: "الباقة الأساسية", price: "85 ج.م" },
+                    { label: "400 Robux", note: "الأكثر طلباً", price: "375 ج.م" },
+                    { label: "800 Robux", note: "باقة متوسطة", price: "720 ج.م" },
+                    { label: "1700 Robux", note: "باقة كبيرة", price: "1450 ج.م" }
+                ]
+            },
+            freefire: {
+                name: "Free Fire",
+                subtitle: "Diamonds",
+                desc: "شحن Diamonds عبر UID.",
+                accountLabel: "UID",
+                placeholder: "198475632",
+                image: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=1200&q=80",
+                accent: "#ff6a00",
+                soft: "rgba(255, 106, 0, 0.16)",
+                glow: "rgba(255, 106, 0, 0.3)",
+                embedColor: 16738816,
+                packs: [
+                    { label: "100 Diamonds", note: "الباقة الأساسية", price: "70 ج.م" },
+                    { label: "310 Diamonds", note: "الأكثر طلباً", price: "205 ج.م" },
+                    { label: "520 Diamonds", note: "باقة متوسطة", price: "340 ج.م" },
+                    { label: "1060 Diamonds", note: "باقة كبيرة", price: "675 ج.م" }
+                ]
+            },
+            brawl: {
+                name: "Brawl Stars",
+                subtitle: "Gems",
+                desc: "شحن Gems عبر Player Tag.",
+                accountLabel: "Player Tag",
+                placeholder: "#2P9Q8L",
+                image: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=1200&q=80",
+                accent: "#38bdf8",
+                soft: "rgba(56, 189, 248, 0.16)",
+                glow: "rgba(56, 189, 248, 0.28)",
+                embedColor: 3718648,
+                packs: [
+                    { label: "30 Gems", note: "الباقة الأساسية", price: "130 ج.م" },
+                    { label: "80 Gems", note: "باقة متوسطة", price: "320 ج.م" },
+                    { label: "170 Gems", note: "باقة موسعة", price: "640 ج.م" },
+                    { label: "360 Gems", note: "باقة كبيرة", price: "1290 ج.م" }
+                ]
+            },
+            minecraft: {
+                name: "Minecraft",
+                subtitle: "Minecoins",
+                desc: "شحن Minecoins عبر Gamertag.",
+                accountLabel: "Gamertag",
+                placeholder: "WalidCraft",
+                image: "https://images.unsplash.com/photo-1587573093177-4c09b4e7da2b?auto=format&fit=crop&w=1200&q=80",
+                accent: "#22c55e",
+                soft: "rgba(34, 197, 94, 0.16)",
+                glow: "rgba(34, 197, 94, 0.28)",
+                embedColor: 2278750,
+                packs: [
+                    { label: "320 Minecoins", note: "الباقة الأساسية", price: "145 ج.م" },
+                    { label: "1020 Minecoins", note: "باقة متوسطة", price: "390 ج.م" },
+                    { label: "1720 Minecoins", note: "باقة موسعة", price: "630 ج.م" },
+                    { label: "3500 Minecoins", note: "باقة كبيرة", price: "1190 ج.م" }
+                ]
+            }
+        };
+
+        let activeGameKey = "pubg";
+        let selectedPack = GAMES.pubg.packs[0];
+
+        const gamesBar = document.getElementById("gamesBar");
+        const packsGrid = document.getElementById("packsGrid");
+        const summaryBox = document.getElementById("summaryBox");
+
+        function applyTheme(game) {
+            document.documentElement.style.setProperty("--accent", game.accent);
+            document.documentElement.style.setProperty("--accent-soft", game.soft);
+            document.documentElement.style.setProperty("--glow", game.glow);
+        }
+
+        function renderGamesBar() {
+            gamesBar.innerHTML = "";
+            Object.entries(GAMES).forEach(([key, game]) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `game-tab ${key === activeGameKey ? "active" : ""}`;
+                btn.innerHTML = `
+                    <img src="${game.image}" alt="${game.name}" loading="lazy">
+                    <div class="game-tab-content">
+                        <strong>${game.name}</strong>
+                        <small>${game.subtitle}</small>
+                    </div>
+                `;
+                btn.addEventListener("click", () => selectGame(key));
+                gamesBar.appendChild(btn);
+            });
+        }
+
+        function renderPacks() {
+            const game = GAMES[activeGameKey];
+            packsGrid.innerHTML = "";
+            game.packs.forEach((pack, index) => {
+                const card = document.createElement("div");
+                card.className = `pack-card ${pack.label === selectedPack.label ? "active" : ""}`;
+                card.innerHTML = `
+                    <div class="pack-title">${pack.label}</div>
+                    <div class="pack-note">${pack.note}</div>
+                    <div class="pack-price">${pack.price}</div>
+                `;
+                card.addEventListener("click", () => {
+                    selectedPack = game.packs[index];
+                    renderPacks();
+                    renderSummary();
+                });
+                packsGrid.appendChild(card);
+            });
+        }
+
+        function renderSummary() {
+            const game = GAMES[activeGameKey];
+            summaryBox.innerHTML = `
+                <div><strong>اللعبة:</strong> ${game.name}</div>
+                <div><strong>الباقة:</strong> ${selectedPack.label} (${selectedPack.price})</div>
+                <div><strong>فودافون كاش:</strong> ${VODAFONE_CASH}</div>
+            `;
+        }
+
+        function selectGame(key) {
+            activeGameKey = key;
+            const game = GAMES[key];
+            selectedPack = game.packs[0];
+
+            applyTheme(game);
+            document.getElementById("heroTitle").textContent = `متجر ${game.name}`;
+            document.getElementById("bannerImg").src = game.image;
+            document.getElementById("bannerImg").alt = game.name;
+            document.getElementById("gameHeading").textContent = game.name;
+            document.getElementById("gameDesc").textContent = game.desc;
+            document.getElementById("accountLabel").textContent = game.accountLabel;
+            document.getElementById("accountInput").placeholder = game.placeholder;
+
+            renderGamesBar();
+            renderPacks();
+            renderSummary();
+        }
+
+        document.getElementById("copyBtn").addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(VODAFONE_CASH);
+                document.getElementById("copyBtn").textContent = "تم النسخ";
+                setTimeout(() => {
+                    document.getElementById("copyBtn").textContent = "نسخ";
+                }, 1500);
+            } catch {
+                alert(`رقم فودافون كاش: ${VODAFONE_CASH}`);
+            }
+        });
+
+        document.getElementById("orderForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const game = GAMES[activeGameKey];
+            const account = document.getElementById("accountInput").value.trim();
+            const senderPhone = document.getElementById("senderPhone").value.trim();
+            const paymentMethod = document.getElementById("paymentMethod").value;
+            const btn = document.getElementById("submitBtn");
+
+            btn.disabled = true;
+            btn.textContent = "جاري تسجيل الطلب...";
+
+            const showSuccess = () => {
+                document.getElementById("modalDetails").innerHTML = `
+                    اللعبة: <strong>${game.name}</strong><br>
+                    الحساب: <strong>${account}</strong><br>
+                    الباقة: <strong>${selectedPack.label} (${selectedPack.price})</strong><br>
+                    حوّل المبلغ إلى <strong>${VODAFONE_CASH}</strong> من الرقم <strong>${senderPhone}</strong>.
+                `;
+                document.getElementById("successModal").style.display = "flex";
+                document.getElementById("orderForm").reset();
+                renderSummary();
+            };
+
+            if (!WEBHOOK_URL) {
+                setTimeout(showSuccess, 400);
+                btn.disabled = false;
+                btn.textContent = "تأكيد الطلب";
+                return;
+            }
+
+            try {
+                const payload = {
+                    username: "Walid Smart Hub",
+                    embeds: [{
+                        title: `طلب شحن ${game.name}`,
+                        color: game.embedColor,
+                        fields: [
+                            { name: "الحساب", value: account, inline: true },
+                            { name: "الباقة", value: `${selectedPack.label} (${selectedPack.price})`, inline: true },
+                            { name: "الدفع", value: paymentMethod, inline: true },
+                            { name: "رقم المحوِّل", value: senderPhone, inline: true },
+                            { name: "فودافون كاش", value: VODAFONE_CASH, inline: true }
+                        ],
+                        timestamp: new Date().toISOString()
+                    }]
+                };
+
+                const res = await fetch(WEBHOOK_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("Failed");
+                showSuccess();
+            } catch {
+                alert("تعذر إرسال الطلب. حاول مرة أخرى.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "تأكيد الطلب";
+            }
+        });
+
+        document.getElementById("closeModalBtn").addEventListener("click", () => {
+            document.getElementById("successModal").style.display = "none";
+        });
+
+        selectGame("pubg");
+    </script>
+</body>
+</html>
